@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#7c3aed">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Solfeggio — Frequency Generator | glitchworks</title>
+<meta name="description" content="Real-time solfeggio frequencies, binaural beats, brainwave entrainment, and custom frequency compositions. Free, open-source, works offline.">
+<meta name="keywords" content="solfeggio, binaural beats, brainwave entrainment, frequency generator, 528 hz, meditation, focus, ADHD, isochronal tones">
+<meta name="author" content="glitchworks">
+<!-- Open Graph / Social -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Solfeggio — Frequency Generator">
+<meta property="og:description" content="Real-time solfeggio frequencies, binaural beats & brainwave entrainment. Free, open-source, installable PWA.">
+<meta property="og:image" content="og-image.png">
+<meta property="og:site_name" content="glitchworks">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Solfeggio — Frequency Generator">
+<meta name="twitter:description" content="Real-time solfeggio frequencies, binaural beats & brainwave entrainment.">
+<!-- Favicon -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%237c3aed'/><text x='50' y='68' font-size='55' text-anchor='middle' fill='white'>♫</text></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='128' fill='%237c3aed'/><text x='256' y='340' font-size='280' text-anchor='middle' fill='white'>♫</text></svg>">
+<link rel="manifest" href="manifest.json">
+<!-- Canonical URL - update this to your actual deployment URL -->
+<link rel="canonical" href="https://glitchworks.online/solfeggio/">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   CSS — Dark DAW-inspired theme
+   ═══════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-primary: #0a0a0f;
+  --bg-secondary: #12121a;
+  --bg-tertiary: #1a1a28;
+  --bg-card: #16162266;
+  --border: #2a2a3a;
+  --text-primary: #e8e8f0;
+  --text-secondary: #9090a8;
+  --text-muted: #606078;
+  --accent: #7c3aed;
+  --accent-glow: #7c3aed44;
+  --accent-hover: #9055ff;
+  --green: #22c55e;
+  --green-glow: #22c55e33;
+  --red: #ef4444;
+  --orange: #f59e0b;
+  --blue: #3b82f6;
+  --pink: #ec4899;
+  --cyan: #06b6d4;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+
+html { font-size: 14px; }
+body {
+  font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* Layout */
+.app { max-width: 1200px; margin: 0 auto; padding: 16px; }
+
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 0; margin-bottom: 16px; border-bottom: 1px solid var(--border);
+}
+header h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; }
+header h1 span { color: var(--accent); }
+header .subtitle { color: var(--text-muted); font-size: 0.85rem; }
+
+/* Tab Navigation */
+.tabs {
+  display: flex; gap: 4px; background: var(--bg-secondary); border-radius: var(--radius);
+  padding: 4px; margin-bottom: 20px; overflow-x: auto;
+}
+.tab {
+  flex: 1; padding: 10px 16px; border: none; background: transparent;
+  color: var(--text-secondary); font-size: 0.9rem; font-weight: 500;
+  border-radius: var(--radius-sm); cursor: pointer; white-space: nowrap;
+  transition: all 0.2s;
+}
+.tab:hover { color: var(--text-primary); background: var(--bg-tertiary); }
+.tab.active { background: var(--accent); color: white; }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Cards */
+.card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
+  backdrop-filter: blur(10px);
+}
+.card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 12px; }
+.card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 8px; color: var(--text-secondary); }
+
+/* Master Transport */
+.transport {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 20px;
+  margin-bottom: 20px; backdrop-filter: blur(20px);
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.transport-btn {
+  width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--border);
+  background: var(--bg-tertiary); color: var(--text-primary);
+  font-size: 1.3rem; cursor: pointer; display: flex; align-items: center;
+  justify-content: center; transition: all 0.2s;
+}
+.transport-btn:hover { border-color: var(--accent); background: var(--accent-glow); }
+.transport-btn.playing { border-color: var(--green); background: var(--green-glow); color: var(--green); }
+.transport-btn.stop-btn:hover { border-color: var(--red); }
+
+.transport-info { flex: 1; min-width: 120px; }
+.transport-info .time { font-size: 1.8rem; font-weight: 700; font-variant-numeric: tabular-nums; font-family: 'SF Mono', 'Fira Code', monospace; }
+.transport-info .status { color: var(--text-muted); font-size: 0.8rem; }
+
+.master-vol { display: flex; align-items: center; gap: 8px; }
+.master-vol label { color: var(--text-secondary); font-size: 0.8rem; white-space: nowrap; }
+
+/* Visualizer */
+.visualizer-wrap {
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; margin-bottom: 20px;
+  position: relative; height: 140px;
+}
+canvas { width: 100%; height: 100%; display: block; }
+
+/* Range Inputs (sliders) */
+input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 6px; border-radius: 3px;
+  background: var(--bg-tertiary); outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px;
+  border-radius: 50%; background: var(--accent); cursor: pointer;
+  border: 2px solid var(--bg-primary); box-shadow: 0 0 8px var(--accent-glow);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--accent); cursor: pointer; border: 2px solid var(--bg-primary);
+}
+
+/* Form Controls */
+.control-row {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
+}
+.control-row label {
+  width: 110px; flex-shrink: 0; color: var(--text-secondary);
+  font-size: 0.85rem; font-weight: 500;
+}
+.control-row .value {
+  width: 70px; text-align: right; font-family: 'SF Mono', monospace;
+  font-size: 0.85rem; color: var(--accent); flex-shrink: 0;
+}
+.control-row input[type="range"] { flex: 1; }
+
+select, input[type="number"], input[type="text"] {
+  background: var(--bg-tertiary); border: 1px solid var(--border);
+  color: var(--text-primary); border-radius: var(--radius-sm);
+  padding: 8px 12px; font-size: 0.9rem; outline: none;
+  transition: border-color 0.2s;
+}
+select:focus, input[type="number"]:focus, input[type="text"]:focus {
+  border-color: var(--accent);
+}
+select { cursor: pointer; }
+
+/* Buttons */
+.btn {
+  padding: 10px 20px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: var(--bg-tertiary); color: var(--text-primary);
+  font-size: 0.9rem; font-weight: 500; cursor: pointer;
+  transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { border-color: var(--accent); background: var(--accent-glow); }
+.btn-accent { background: var(--accent); border-color: var(--accent); color: white; }
+.btn-accent:hover { background: var(--accent-hover); }
+.btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+.btn-danger { border-color: var(--red); color: var(--red); }
+.btn-danger:hover { background: rgba(239,68,68,0.15); }
+
+/* Preset Grid */
+.preset-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+.preset-card {
+  background: var(--bg-tertiary); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px; cursor: pointer;
+  transition: all 0.25s;
+}
+.preset-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+.preset-card.active { border-color: var(--green); box-shadow: 0 0 20px var(--green-glow); }
+.preset-card .name { font-weight: 600; margin-bottom: 4px; }
+.preset-card .desc { color: var(--text-secondary); font-size: 0.82rem; line-height: 1.4; margin-bottom: 8px; }
+.preset-card .meta { display: flex; gap: 6px; flex-wrap: wrap; }
+.preset-tag {
+  padding: 2px 8px; border-radius: 10px; font-size: 0.72rem;
+  background: var(--accent-glow); color: var(--accent); border: 1px solid var(--accent);
+}
+.preset-tag.focus { background: rgba(59,130,246,0.15); color: var(--blue); border-color: var(--blue); }
+.preset-tag.sleep { background: rgba(139,92,246,0.15); color: #8b5cf6; border-color: #8b5cf6; }
+.preset-tag.heal { background: rgba(34,197,94,0.15); color: var(--green); border-color: var(--green); }
+.preset-tag.energy { background: rgba(245,158,11,0.15); color: var(--orange); border-color: var(--orange); }
+.preset-tag.adhd { background: rgba(236,72,153,0.15); color: var(--pink); border-color: var(--pink); }
+
+/* Mixer Layers */
+.layer {
+  background: var(--bg-tertiary); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px; margin-bottom: 10px;
+  transition: border-color 0.2s;
+}
+.layer:hover { border-color: var(--accent); }
+.layer-header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+}
+.layer-header .layer-name { font-weight: 600; flex: 1; font-size: 0.9rem; }
+.layer-type-badge {
+  padding: 2px 8px; border-radius: 6px; font-size: 0.72rem;
+  background: var(--accent-glow); color: var(--accent);
+}
+.layer-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.layer-controls .control-row { margin-bottom: 0; }
+
+/* Frequency Reference Table */
+.freq-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.freq-table th {
+  text-align: left; padding: 8px 12px; border-bottom: 2px solid var(--border);
+  color: var(--text-secondary); font-weight: 600; font-size: 0.8rem;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.freq-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.freq-table tr:hover { background: var(--bg-tertiary); }
+.freq-table .freq-val { font-family: 'SF Mono', monospace; color: var(--accent); font-weight: 600; }
+.freq-table .freq-use { cursor: pointer; color: var(--blue); text-decoration: underline; font-size: 0.8rem; }
+
+/* Category sections in reference */
+.category-section { margin-bottom: 24px; }
+.category-title {
+  font-size: 1rem; font-weight: 600; padding: 8px 0;
+  border-bottom: 2px solid var(--accent); margin-bottom: 8px;
+  display: flex; align-items: center; gap: 8px;
+}
+.category-icon { font-size: 1.2rem; }
+
+/* Export section */
+.export-options { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
+.export-field { display: flex; flex-direction: column; gap: 4px; }
+.export-field label { font-size: 0.8rem; color: var(--text-secondary); }
+
+/* Responsive */
+@media (max-width: 768px) {
+  html { font-size: 13px; }
+  .app { padding: 10px; }
+  .transport { flex-direction: column; align-items: stretch; }
+  .transport-info { text-align: center; }
+  .layer-controls { grid-template-columns: 1fr; }
+  .preset-grid { grid-template-columns: 1fr; }
+  .export-options { flex-direction: column; }
+  .control-row label { width: 90px; }
+}
+
+/* Animations */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 8px var(--green-glow); }
+  50% { box-shadow: 0 0 24px var(--green-glow); }
+}
+.playing-glow { animation: pulse-glow 2s ease-in-out infinite; }
+
+/* Timer input */
+.timer-section { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.timer-section input[type="number"] { width: 80px; }
+
+/* Toast notifications */
+.toast {
+  position: fixed; bottom: 20px; right: 20px; padding: 12px 20px;
+  background: var(--bg-secondary); border: 1px solid var(--accent);
+  border-radius: var(--radius); color: var(--text-primary);
+  font-size: 0.85rem; z-index: 1000; opacity: 0;
+  transform: translateY(10px); transition: all 0.3s;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <header>
+    <div>
+      <h1><span>♫</span> Solfeggio</h1>
+      <div class="subtitle">Frequency Generator — <a href="https://glitchworks.online" style="color:var(--accent);text-decoration:none">glitchworks</a></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn btn-sm" onclick="showInstallPrompt()" id="installBtn" style="display:none">
+        Install App
+      </button>
+      <span style="color:var(--text-muted);font-size:0.75rem">🎧 Headphones recommended</span>
+    </div>
+  </header>
+
+  <!-- Master Transport -->
+  <div class="transport" id="transport">
+    <button class="transport-btn" id="playBtn" onclick="togglePlay()" title="Play/Pause">▶</button>
+    <button class="transport-btn stop-btn" onclick="stopAll()" title="Stop">⏹</button>
+    <div class="transport-info">
+      <div class="time" id="timeDisplay">00:00</div>
+      <div class="status" id="statusText">Ready</div>
+    </div>
+    <div class="master-vol">
+      <label>Master</label>
+      <input type="range" min="0" max="100" value="75" id="masterVol"
+             oninput="setMasterVolume(this.value)" style="width:120px">
+      <span class="value" id="masterVolVal" style="width:40px">75%</span>
+    </div>
+  </div>
+
+  <!-- Visualizer -->
+  <div class="visualizer-wrap">
+    <canvas id="visualizer"></canvas>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" data-tab="presets">Presets</button>
+    <button class="tab" data-tab="mixer">Mixer</button>
+    <button class="tab" data-tab="reference">Frequencies</button>
+    <button class="tab" data-tab="export">Export</button>
+  </div>
+
+  <!-- ═══════════ PRESETS TAB ═══════════ -->
+  <div class="tab-content active" id="tab-presets">
+    <div class="card">
+      <h2>Quick Presets</h2>
+      <p style="color:var(--text-secondary);font-size:0.85rem;margin-bottom:16px">
+        Tap a preset to load it. Press play to start.
+        Binaural presets need headphones for full effect.
+      </p>
+      <div class="preset-grid" id="presetGrid"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════ MIXER TAB ═══════════ -->
+  <div class="tab-content" id="tab-mixer">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h2 style="margin:0">Layers</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-sm" onclick="addLayer('tone')">+ Tone</button>
+          <button class="btn btn-sm" onclick="addLayer('binaural')">+ Binaural</button>
+          <button class="btn btn-sm" onclick="addLayer('isochronal')">+ Isochronal</button>
+          <button class="btn btn-sm" onclick="addLayer('noise')">+ Noise</button>
+        </div>
+      </div>
+      <div id="layerContainer"></div>
+      <div style="color:var(--text-muted);font-size:0.82rem;text-align:center;padding:20px" id="emptyLayers">
+        No layers yet. Add one above or load a preset.
+      </div>
+    </div>
+
+    <!-- Timer -->
+    <div class="card">
+      <h2>Session Timer</h2>
+      <div class="timer-section">
+        <div class="export-field">
+          <label>Minutes</label>
+          <input type="number" id="timerMinutes" value="30" min="1" max="480" style="width:80px">
+        </div>
+        <div class="export-field">
+          <label>Fade In (s)</label>
+          <input type="number" id="fadeIn" value="3" min="0" max="30" style="width:80px">
+        </div>
+        <div class="export-field">
+          <label>Fade Out (s)</label>
+          <input type="number" id="fadeOut" value="5" min="0" max="30" style="width:80px">
+        </div>
+        <button class="btn btn-sm" onclick="startTimedSession()">Start Timed Session</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ FREQUENCIES TAB ═══════════ -->
+  <div class="tab-content" id="tab-reference">
+    <div id="freqReference"></div>
+  </div>
+
+  <!-- ═══════════ EXPORT TAB ═══════════ -->
+  <div class="tab-content" id="tab-export">
+    <div class="card">
+      <h2>Export to WAV</h2>
+      <p style="color:var(--text-secondary);font-size:0.85rem;margin-bottom:16px">
+        Render the current mixer configuration to a WAV file.
+        This uses an offline audio context for sample-accurate rendering.
+      </p>
+      <div class="export-options">
+        <div class="export-field">
+          <label>Duration (seconds)</label>
+          <input type="number" id="exportDuration" value="300" min="1" max="7200">
+        </div>
+        <div class="export-field">
+          <label>Sample Rate</label>
+          <select id="exportSampleRate">
+            <option value="44100" selected>44100 Hz (CD)</option>
+            <option value="48000">48000 Hz (Pro)</option>
+            <option value="96000">96000 Hz (Hi-Res)</option>
+          </select>
+        </div>
+        <div class="export-field">
+          <label>Bit Depth</label>
+          <select id="exportBitDepth">
+            <option value="16" selected>16-bit</option>
+            <option value="24">24-bit</option>
+            <option value="32">32-bit float</option>
+          </select>
+        </div>
+        <button class="btn btn-accent" onclick="exportWAV()" id="exportBtn">
+          Export WAV
+        </button>
+      </div>
+      <div id="exportProgress" style="display:none;margin-top:16px">
+        <div style="background:var(--bg-tertiary);border-radius:4px;height:8px;overflow:hidden">
+          <div id="exportBar" style="background:var(--accent);height:100%;width:0%;transition:width 0.3s"></div>
+        </div>
+        <div style="color:var(--text-muted);font-size:0.8rem;margin-top:4px" id="exportStatus">Rendering...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <!-- Footer -->
+  <footer style="text-align:center;padding:32px 0 16px;border-top:1px solid var(--border);margin-top:32px;color:var(--text-muted);font-size:0.78rem">
+    <p>Built with Web Audio API. No data collected. Runs entirely in your browser.</p>
+    <p style="margin-top:4px">
+      <a href="https://glitchworks.online" style="color:var(--accent);text-decoration:none">glitchworks.online</a>
+      · Open source · Not medical advice
+    </p>
+  </footer>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   AUDIO ENGINE — Web Audio API
+   ═══════════════════════════════════════════════════════════════ */
+
+let audioCtx = null;
+let masterGain = null;
+let analyserNode = null;
+let activeLayers = [];
+let isPlaying = false;
+let startTime = 0;
+let timerInterval = null;
+let sessionTimeout = null;
+
+function initAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = 0.75;
+  analyserNode = audioCtx.createAnalyser();
+  analyserNode.fftSize = 2048;
+  analyserNode.smoothingTimeConstant = 0.85;
+  masterGain.connect(analyserNode);
+  analyserNode.connect(audioCtx.destination);
+}
+
+function setMasterVolume(val) {
+  const v = val / 100;
+  if (masterGain) masterGain.gain.setTargetAtTime(v, audioCtx.currentTime, 0.02);
+  document.getElementById('masterVolVal').textContent = val + '%';
+}
+
+/* ─── Layer Management ─── */
+
+class AudioLayer {
+  constructor(config) {
+    this.id = config.id || Date.now() + Math.random();
+    this.type = config.type; // 'tone', 'binaural', 'isochronal', 'noise'
+    this.frequency = config.frequency || 440;
+    this.beatFrequency = config.beatFrequency || 10;
+    this.pulseRate = config.pulseRate || 7.83;
+    this.amplitude = config.amplitude || 0.5;
+    this.waveform = config.waveform || 'sine';
+    this.noiseColor = config.noiseColor || 'pink';
+    this.name = config.name || `${config.type} ${config.frequency || ''}`;
+    this.muted = false;
+    this.nodes = [];
+    this.gainNode = null;
+  }
+
+  start() {
+    initAudio();
+    this.stop();
+
+    this.gainNode = audioCtx.createGain();
+    this.gainNode.gain.value = this.muted ? 0 : this.amplitude;
+    this.gainNode.connect(masterGain);
+
+    switch (this.type) {
+      case 'tone': this._startTone(); break;
+      case 'binaural': this._startBinaural(); break;
+      case 'isochronal': this._startIsochronal(); break;
+      case 'noise': this._startNoise(); break;
+    }
+  }
+
+  _startTone() {
+    const osc = audioCtx.createOscillator();
+    osc.type = this.waveform;
+    osc.frequency.value = this.frequency;
+    osc.connect(this.gainNode);
+    osc.start();
+    this.nodes.push(osc);
+  }
+
+  _startBinaural() {
+    const leftGain = audioCtx.createGain();
+    const rightGain = audioCtx.createGain();
+    const merger = audioCtx.createChannelMerger(2);
+
+    const leftOsc = audioCtx.createOscillator();
+    leftOsc.type = 'sine';
+    leftOsc.frequency.value = this.frequency - this.beatFrequency / 2;
+
+    const rightOsc = audioCtx.createOscillator();
+    rightOsc.type = 'sine';
+    rightOsc.frequency.value = this.frequency + this.beatFrequency / 2;
+
+    leftOsc.connect(leftGain);
+    rightOsc.connect(rightGain);
+    leftGain.connect(merger, 0, 0);
+    rightGain.connect(merger, 0, 1);
+    merger.connect(this.gainNode);
+
+    leftOsc.start();
+    rightOsc.start();
+    this.nodes.push(leftOsc, rightOsc, leftGain, rightGain, merger);
+  }
+
+  _startIsochronal() {
+    const osc = audioCtx.createOscillator();
+    osc.type = this.waveform;
+    osc.frequency.value = this.frequency;
+
+    // Amplitude modulation for pulsing
+    const lfo = audioCtx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.value = this.pulseRate;
+
+    const lfoGain = audioCtx.createGain();
+    lfoGain.gain.value = 0.5; // modulation depth
+
+    const modGain = audioCtx.createGain();
+    modGain.gain.value = 0.5; // DC offset
+
+    lfo.connect(lfoGain);
+    lfoGain.connect(modGain.gain);
+    osc.connect(modGain);
+    modGain.connect(this.gainNode);
+
+    osc.start();
+    lfo.start();
+    this.nodes.push(osc, lfo, lfoGain, modGain);
+  }
+
+  _startNoise() {
+    const bufferSize = audioCtx.sampleRate * 4; // 4 seconds, looped
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+
+    if (this.noiseColor === 'white') {
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    } else if (this.noiseColor === 'pink') {
+      let b0=0, b1=0, b2=0, b3=0, b4=0, b5=0, b6=0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + white * 0.0555179;
+        b1 = 0.99332 * b1 + white * 0.0750759;
+        b2 = 0.96900 * b2 + white * 0.1538520;
+        b3 = 0.86650 * b3 + white * 0.3104856;
+        b4 = 0.55000 * b4 + white * 0.5329522;
+        b5 = -0.7616 * b5 - white * 0.0168980;
+        data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
+        b6 = white * 0.115926;
+      }
+    } else if (this.noiseColor === 'brown') {
+      let lastOut = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (lastOut + 0.02 * white) / 1.02;
+        lastOut = data[i];
+        data[i] *= 3.5;
+      }
+    }
+
+    const src = audioCtx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+    src.connect(this.gainNode);
+    src.start();
+    this.nodes.push(src);
+  }
+
+  stop() {
+    this.nodes.forEach(n => {
+      try { if (n.stop) n.stop(); } catch(e) {}
+      try { n.disconnect(); } catch(e) {}
+    });
+    if (this.gainNode) {
+      try { this.gainNode.disconnect(); } catch(e) {}
+    }
+    this.nodes = [];
+    this.gainNode = null;
+  }
+
+  setAmplitude(val) {
+    this.amplitude = val;
+    if (this.gainNode && !this.muted) {
+      this.gainNode.gain.setTargetAtTime(val, audioCtx.currentTime, 0.02);
+    }
+  }
+
+  setMuted(m) {
+    this.muted = m;
+    if (this.gainNode) {
+      this.gainNode.gain.setTargetAtTime(m ? 0 : this.amplitude, audioCtx.currentTime, 0.02);
+    }
+  }
+
+  setFrequency(f) {
+    this.frequency = f;
+    // Restart if playing to apply
+    if (this.gainNode && isPlaying) {
+      this.start();
+    }
+  }
+}
+
+/* ─── Playback Control ─── */
+
+function togglePlay() {
+  if (isPlaying) pause(); else play();
+}
+
+function play() {
+  initAudio();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  if (activeLayers.length === 0) {
+    toast('Add some layers first!');
+    return;
+  }
+  activeLayers.forEach(l => l.start());
+  isPlaying = true;
+  startTime = startTime || Date.now();
+  updateTransportUI();
+  startTimer();
+  startVisualizer();
+}
+
+function pause() {
+  activeLayers.forEach(l => l.stop());
+  isPlaying = false;
+  updateTransportUI();
+  stopTimer();
+}
+
+function stopAll() {
+  activeLayers.forEach(l => l.stop());
+  isPlaying = false;
+  startTime = 0;
+  if (sessionTimeout) { clearTimeout(sessionTimeout); sessionTimeout = null; }
+  updateTransportUI();
+  stopTimer();
+  document.getElementById('timeDisplay').textContent = '00:00';
+  document.getElementById('statusText').textContent = 'Ready';
+}
+
+function updateTransportUI() {
+  const btn = document.getElementById('playBtn');
+  btn.textContent = isPlaying ? '⏸' : '▶';
+  btn.classList.toggle('playing', isPlaying);
+  btn.classList.toggle('playing-glow', isPlaying);
+  document.getElementById('statusText').textContent = isPlaying
+    ? `Playing — ${activeLayers.filter(l=>!l.muted).length} active layers`
+    : (startTime ? 'Paused' : 'Ready');
+}
+
+function startTimer() {
+  stopTimer();
+  timerInterval = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+    const m = Math.floor(elapsed / 60).toString().padStart(2, '0');
+    const s = (elapsed % 60).toString().padStart(2, '0');
+    document.getElementById('timeDisplay').textContent = `${m}:${s}`;
+  }, 250);
+}
+
+function stopTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+
+function startTimedSession() {
+  const minutes = parseFloat(document.getElementById('timerMinutes').value) || 30;
+  const fadeIn = parseFloat(document.getElementById('fadeIn').value) || 0;
+  const fadeOut = parseFloat(document.getElementById('fadeOut').value) || 0;
+
+  if (activeLayers.length === 0) { toast('Add some layers first!'); return; }
+
+  stopAll();
+  startTime = Date.now();
+
+  // Fade in
+  if (fadeIn > 0 && masterGain) {
+    const target = parseFloat(document.getElementById('masterVol').value) / 100;
+    masterGain.gain.value = 0;
+    masterGain.gain.linearRampToValueAtTime(target, audioCtx.currentTime + fadeIn);
+  }
+
+  play();
+
+  // Schedule fade out and stop
+  const totalMs = minutes * 60 * 1000;
+  if (fadeOut > 0) {
+    setTimeout(() => {
+      if (isPlaying && masterGain) {
+        masterGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + fadeOut);
+      }
+    }, totalMs - fadeOut * 1000);
+  }
+
+  sessionTimeout = setTimeout(() => {
+    stopAll();
+    toast(`Session complete — ${minutes} minutes`);
+  }, totalMs);
+
+  toast(`Started ${minutes} min session`);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PRESETS DATABASE
+   ═══════════════════════════════════════════════════════════════ */
+
+const PRESETS = {
+  deep_focus: {
+    name: 'Deep Focus', icon: '🎯',
+    desc: 'SMR band binaural (14 Hz) with 528 Hz carrier. Great for concentration and ADHD.',
+    tags: [{t:'focus',c:'focus'},{t:'adhd',c:'adhd'},{t:'productivity',c:'focus'}],
+    layers: [
+      { type:'tone', frequency:528, amplitude:0.3, name:'528 Hz Miracle', waveform:'sine' },
+      { type:'binaural', frequency:200, beatFrequency:14, amplitude:0.3, name:'14 Hz SMR Beat' },
+    ]
+  },
+  flow_state: {
+    name: 'Flow State', icon: '🌊',
+    desc: 'Alpha-theta border (8 Hz) with 432 Hz and Om. Creative flow.',
+    tags: [{t:'creativity',c:'focus'},{t:'flow',c:'focus'}],
+    layers: [
+      { type:'tone', frequency:432, amplitude:0.25, name:'432 Hz Natural', waveform:'sine' },
+      { type:'tone', frequency:136.1, amplitude:0.15, name:'Om (136.1 Hz)', waveform:'sine' },
+      { type:'binaural', frequency:180, beatFrequency:8, amplitude:0.3, name:'8 Hz Alpha-Theta' },
+    ]
+  },
+  adhd_helper: {
+    name: 'ADHD Helper', icon: '🧠',
+    desc: 'SMR band (13.5 Hz) — shown in neurofeedback research to help sustained attention.',
+    tags: [{t:'adhd',c:'adhd'},{t:'focus',c:'focus'},{t:'smr',c:'adhd'}],
+    layers: [
+      { type:'tone', frequency:528, amplitude:0.2, name:'528 Hz', waveform:'sine' },
+      { type:'tone', frequency:396, amplitude:0.1, name:'396 Hz Grounding', waveform:'sine' },
+      { type:'binaural', frequency:200, beatFrequency:13.5, amplitude:0.3, name:'13.5 Hz SMR Beat' },
+    ]
+  },
+  deep_sleep: {
+    name: 'Deep Sleep', icon: '🌙',
+    desc: 'Delta binaural (2 Hz) with 174 Hz solfeggio for deep restorative sleep.',
+    tags: [{t:'sleep',c:'sleep'},{t:'delta',c:'sleep'},{t:'healing',c:'heal'}],
+    layers: [
+      { type:'tone', frequency:174, amplitude:0.2, name:'174 Hz Foundation', waveform:'sine' },
+      { type:'binaural', frequency:150, beatFrequency:2, amplitude:0.25, name:'2 Hz Delta Beat' },
+      { type:'noise', noiseColor:'brown', amplitude:0.04, name:'Brown Noise Bed' },
+    ]
+  },
+  calm_down: {
+    name: 'Calm Down', icon: '🍃',
+    desc: 'Alpha entrainment (10 Hz) with Om frequency for anxiety relief.',
+    tags: [{t:'relaxation',c:'sleep'},{t:'anxiety',c:'heal'},{t:'alpha',c:'focus'}],
+    layers: [
+      { type:'tone', frequency:136.1, amplitude:0.25, name:'Om (136.1 Hz)', waveform:'sine' },
+      { type:'tone', frequency:639, amplitude:0.15, name:'639 Hz Connection', waveform:'sine' },
+      { type:'binaural', frequency:200, beatFrequency:10, amplitude:0.3, name:'10 Hz Alpha Beat' },
+    ]
+  },
+  schumann_ground: {
+    name: 'Schumann Grounding', icon: '🌍',
+    desc: "Earth's heartbeat — 7.83 Hz isochronal pulse on 396 Hz carrier.",
+    tags: [{t:'grounding',c:'heal'},{t:'earth',c:'heal'},{t:'schumann',c:'heal'}],
+    layers: [
+      { type:'isochronal', frequency:396, pulseRate:7.83, amplitude:0.35, name:'Schumann Pulse' },
+    ]
+  },
+  deep_meditation: {
+    name: 'Deep Meditation', icon: '🧘',
+    desc: 'Theta binaural (6 Hz) with Om for deep meditative states.',
+    tags: [{t:'meditation',c:'sleep'},{t:'theta',c:'sleep'},{t:'spiritual',c:'heal'}],
+    layers: [
+      { type:'tone', frequency:136.1, amplitude:0.3, name:'Om (136.1 Hz)', waveform:'sine' },
+      { type:'tone', frequency:852, amplitude:0.1, name:'852 Hz Awakening', waveform:'sine' },
+      { type:'binaural', frequency:136.1, beatFrequency:6, amplitude:0.25, name:'6 Hz Theta Beat' },
+    ]
+  },
+  third_eye: {
+    name: 'Third Eye', icon: '👁️',
+    desc: '852 + 963 Hz solfeggio with 40 Hz gamma for heightened awareness.',
+    tags: [{t:'spiritual',c:'heal'},{t:'gamma',c:'energy'},{t:'awareness',c:'heal'}],
+    layers: [
+      { type:'tone', frequency:852, amplitude:0.25, name:'852 Hz Third Eye', waveform:'sine' },
+      { type:'tone', frequency:963, amplitude:0.15, name:'963 Hz Crown', waveform:'sine' },
+      { type:'binaural', frequency:200, beatFrequency:40, amplitude:0.25, name:'40 Hz Gamma Beat' },
+    ]
+  },
+  dna_repair: {
+    name: '528 Hz Healing', icon: '🧬',
+    desc: '528 Hz miracle tone with Schumann binaural for cellular healing.',
+    tags: [{t:'healing',c:'heal'},{t:'528',c:'heal'},{t:'schumann',c:'heal'}],
+    layers: [
+      { type:'tone', frequency:528, amplitude:0.35, name:'528 Hz Miracle', waveform:'sine' },
+      { type:'tone', frequency:285, amplitude:0.15, name:'285 Hz Tissue', waveform:'sine' },
+      { type:'binaural', frequency:264, beatFrequency:7.83, amplitude:0.25, name:'7.83 Hz Schumann Beat' },
+    ]
+  },
+  full_solfeggio: {
+    name: 'Full Solfeggio Bath', icon: '🛁',
+    desc: 'All 9 solfeggio frequencies layered. Complete sonic immersion.',
+    tags: [{t:'solfeggio',c:'heal'},{t:'complete',c:'heal'},{t:'bath',c:'heal'}],
+    layers: [
+      { type:'tone', frequency:174, amplitude:0.08, name:'174 Hz', waveform:'sine' },
+      { type:'tone', frequency:285, amplitude:0.08, name:'285 Hz', waveform:'sine' },
+      { type:'tone', frequency:396, amplitude:0.08, name:'396 Hz', waveform:'sine' },
+      { type:'tone', frequency:417, amplitude:0.08, name:'417 Hz', waveform:'sine' },
+      { type:'tone', frequency:528, amplitude:0.10, name:'528 Hz', waveform:'sine' },
+      { type:'tone', frequency:639, amplitude:0.08, name:'639 Hz', waveform:'sine' },
+      { type:'tone', frequency:741, amplitude:0.08, name:'741 Hz', waveform:'sine' },
+      { type:'tone', frequency:852, amplitude:0.08, name:'852 Hz', waveform:'sine' },
+      { type:'tone', frequency:963, amplitude:0.08, name:'963 Hz', waveform:'sine' },
+    ]
+  },
+  morning_boost: {
+    name: 'Morning Boost', icon: '☀️',
+    desc: 'Beta entrainment (18 Hz) with Sun frequency to wake up energized.',
+    tags: [{t:'energy',c:'energy'},{t:'morning',c:'energy'},{t:'beta',c:'energy'}],
+    layers: [
+      { type:'tone', frequency:126.22, amplitude:0.25, name:'Sun (126.22 Hz)', waveform:'sine' },
+      { type:'tone', frequency:417, amplitude:0.2, name:'417 Hz Change', waveform:'sine' },
+      { type:'binaural', frequency:200, beatFrequency:18, amplitude:0.3, name:'18 Hz Beta Beat' },
+    ]
+  },
+  gamma_peak: {
+    name: 'Gamma Peak', icon: '⚡',
+    desc: '40 Hz gamma entrainment for peak cognitive performance.',
+    tags: [{t:'peak',c:'energy'},{t:'gamma',c:'energy'},{t:'performance',c:'energy'}],
+    layers: [
+      { type:'isochronal', frequency:432, pulseRate:40, amplitude:0.25, name:'40 Hz Gamma Pulse' },
+      { type:'binaural', frequency:200, beatFrequency:40, amplitude:0.25, name:'40 Hz Gamma Beat' },
+    ]
+  },
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   FREQUENCY REFERENCE DATA
+   ═══════════════════════════════════════════════════════════════ */
+
+const FREQ_DB = {
+  solfeggio: {
+    title: 'Solfeggio Frequencies', icon: '🎵',
+    items: [
+      { freq: 174, name: 'Foundation', desc: 'Pain relief, grounding' },
+      { freq: 285, name: 'Quantum Cognition', desc: 'Cellular healing' },
+      { freq: 396, name: 'UT — Liberation', desc: 'Release guilt & fear' },
+      { freq: 417, name: 'RE — Resonance', desc: 'Facilitate change' },
+      { freq: 528, name: 'MI — Miracle', desc: 'Transformation, DNA repair' },
+      { freq: 639, name: 'FA — Family', desc: 'Relationships, connection' },
+      { freq: 741, name: 'SOL — Solve', desc: 'Intuition, expression' },
+      { freq: 852, name: 'LA — Awe', desc: 'Spiritual awakening' },
+      { freq: 963, name: 'Divine Connection', desc: 'Pineal, enlightenment' },
+    ]
+  },
+  chakra: {
+    title: 'Chakra Frequencies', icon: '🔮',
+    items: [
+      { freq: 256, name: 'Root (Muladhara)', desc: 'Grounding, survival' },
+      { freq: 288, name: 'Sacral (Svadhisthana)', desc: 'Creativity, emotions' },
+      { freq: 320, name: 'Solar Plexus (Manipura)', desc: 'Personal power' },
+      { freq: 341.3, name: 'Heart (Anahata)', desc: 'Love, compassion' },
+      { freq: 384, name: 'Throat (Vishuddha)', desc: 'Communication, truth' },
+      { freq: 426.7, name: 'Third Eye (Ajna)', desc: 'Intuition, insight' },
+      { freq: 480, name: 'Crown (Sahasrara)', desc: 'Spiritual connection' },
+    ]
+  },
+  brainwave: {
+    title: 'Brainwave Entrainment', icon: '🧠',
+    items: [
+      { freq: 2, name: 'Delta', desc: 'Deep sleep, healing (0.5–4 Hz)' },
+      { freq: 6, name: 'Theta', desc: 'Meditation, creativity (4–8 Hz)' },
+      { freq: 10, name: 'Alpha', desc: 'Relaxation, calm focus (8–13 Hz)' },
+      { freq: 13.5, name: 'SMR', desc: 'ADHD focus, calm alertness (12–15 Hz)' },
+      { freq: 15, name: 'Low Beta', desc: 'Studying, reading (13–18 Hz)' },
+      { freq: 18, name: 'Beta', desc: 'Active thinking (13–30 Hz)' },
+      { freq: 40, name: 'Gamma', desc: 'Peak performance (30–100 Hz)' },
+    ]
+  },
+  planetary: {
+    title: 'Planetary (Cousto)', icon: '🪐',
+    items: [
+      { freq: 126.22, name: 'Sun', desc: 'Vitality, energy' },
+      { freq: 136.10, name: 'Earth Year (Om)', desc: 'Meditation, centering' },
+      { freq: 141.27, name: 'Mercury', desc: 'Communication, intellect' },
+      { freq: 144.72, name: 'Mars', desc: 'Action, courage' },
+      { freq: 147.85, name: 'Saturn', desc: 'Structure, discipline' },
+      { freq: 183.58, name: 'Jupiter', desc: 'Growth, abundance' },
+      { freq: 194.18, name: 'Earth Day', desc: 'Grounding, stability' },
+      { freq: 210.42, name: 'Moon', desc: 'Emotions, intuition' },
+      { freq: 221.23, name: 'Venus', desc: 'Love, beauty, harmony' },
+    ]
+  },
+  schumann: {
+    title: 'Schumann Resonances', icon: '🌍',
+    items: [
+      { freq: 7.83, name: 'Fundamental', desc: "Earth's heartbeat" },
+      { freq: 14.3, name: '2nd Harmonic', desc: 'Near alpha-beta border' },
+      { freq: 20.8, name: '3rd Harmonic', desc: 'Beta range' },
+      { freq: 27.3, name: '4th Harmonic', desc: 'High beta' },
+      { freq: 33.8, name: '5th Harmonic', desc: 'Low gamma' },
+    ]
+  },
+  special: {
+    title: 'Special Frequencies', icon: '✨',
+    items: [
+      { freq: 111, name: 'Megalithic', desc: 'Ancient temple frequency' },
+      { freq: 432, name: 'Verdi A', desc: 'Natural tuning standard' },
+      { freq: 440, name: 'Concert A', desc: 'Modern standard pitch' },
+      { freq: 89, name: 'Fibonacci 89', desc: 'Mathematical harmony' },
+      { freq: 144, name: 'Fibonacci 144', desc: 'Golden ratio series' },
+      { freq: 233, name: 'Fibonacci 233', desc: 'Golden ratio series' },
+    ]
+  },
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   UI RENDERING
+   ═══════════════════════════════════════════════════════════════ */
+
+// Tab switching
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// Render presets
+function renderPresets() {
+  const grid = document.getElementById('presetGrid');
+  grid.innerHTML = '';
+  for (const [key, preset] of Object.entries(PRESETS)) {
+    const card = document.createElement('div');
+    card.className = 'preset-card';
+    card.dataset.preset = key;
+    card.innerHTML = `
+      <div class="name">${preset.icon} ${preset.name}</div>
+      <div class="desc">${preset.desc}</div>
+      <div class="meta">
+        ${preset.tags.map(t => `<span class="preset-tag ${t.c}">${t.t}</span>`).join('')}
+      </div>
+    `;
+    card.addEventListener('click', () => loadPreset(key));
+    grid.appendChild(card);
+  }
+}
+
+function loadPreset(key) {
+  const preset = PRESETS[key];
+  if (!preset) return;
+
+  // Stop and clear
+  stopAll();
+  activeLayers = [];
+
+  // Load layers
+  preset.layers.forEach(cfg => {
+    activeLayers.push(new AudioLayer(cfg));
+  });
+
+  // Highlight active preset card
+  document.querySelectorAll('.preset-card').forEach(c => c.classList.remove('active'));
+  const card = document.querySelector(`[data-preset="${key}"]`);
+  if (card) card.classList.add('active');
+
+  renderLayers();
+  toast(`Loaded: ${preset.name}`);
+
+  // Switch to mixer tab to show layers
+  // (don't auto-switch, let them press play from presets tab)
+}
+
+function addLayer(type) {
+  const defaults = {
+    tone: { type:'tone', frequency:440, amplitude:0.3, waveform:'sine', name:'New Tone' },
+    binaural: { type:'binaural', frequency:200, beatFrequency:10, amplitude:0.3, name:'New Binaural' },
+    isochronal: { type:'isochronal', frequency:528, pulseRate:7.83, amplitude:0.3, name:'New Isochronal' },
+    noise: { type:'noise', noiseColor:'pink', amplitude:0.1, name:'Pink Noise' },
+  };
+  const layer = new AudioLayer(defaults[type]);
+  activeLayers.push(layer);
+  renderLayers();
+  if (isPlaying) layer.start();
+}
+
+function removeLayer(id) {
+  const idx = activeLayers.findIndex(l => l.id === id);
+  if (idx >= 0) {
+    activeLayers[idx].stop();
+    activeLayers.splice(idx, 1);
+    renderLayers();
+  }
+}
+
+function renderLayers() {
+  const container = document.getElementById('layerContainer');
+  const empty = document.getElementById('emptyLayers');
+  container.innerHTML = '';
+
+  if (activeLayers.length === 0) {
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  activeLayers.forEach(layer => {
+    const el = document.createElement('div');
+    el.className = 'layer';
+    el.dataset.id = layer.id;
+
+    let controlsHTML = '';
+
+    if (layer.type === 'tone' || layer.type === 'isochronal') {
+      controlsHTML += `
+        <div class="control-row">
+          <label>Frequency</label>
+          <input type="range" min="20" max="2000" value="${layer.frequency}" step="0.1"
+                 oninput="updateLayerParam(${layer.id},'frequency',this.value)">
+          <span class="value">${layer.frequency} Hz</span>
+        </div>`;
+    }
+    if (layer.type === 'binaural') {
+      controlsHTML += `
+        <div class="control-row">
+          <label>Carrier</label>
+          <input type="range" min="40" max="500" value="${layer.frequency}" step="0.1"
+                 oninput="updateLayerParam(${layer.id},'frequency',this.value)">
+          <span class="value">${layer.frequency} Hz</span>
+        </div>
+        <div class="control-row">
+          <label>Beat Freq</label>
+          <input type="range" min="0.5" max="40" value="${layer.beatFrequency}" step="0.1"
+                 oninput="updateLayerParam(${layer.id},'beatFrequency',this.value)">
+          <span class="value">${layer.beatFrequency} Hz</span>
+        </div>`;
+    }
+    if (layer.type === 'isochronal') {
+      controlsHTML += `
+        <div class="control-row">
+          <label>Pulse Rate</label>
+          <input type="range" min="0.5" max="40" value="${layer.pulseRate}" step="0.1"
+                 oninput="updateLayerParam(${layer.id},'pulseRate',this.value)">
+          <span class="value">${layer.pulseRate} Hz</span>
+        </div>`;
+    }
+    if (layer.type === 'noise') {
+      controlsHTML += `
+        <div class="control-row">
+          <label>Color</label>
+          <select onchange="updateLayerParam(${layer.id},'noiseColor',this.value)" style="flex:1">
+            <option value="white" ${layer.noiseColor==='white'?'selected':''}>White</option>
+            <option value="pink" ${layer.noiseColor==='pink'?'selected':''}>Pink</option>
+            <option value="brown" ${layer.noiseColor==='brown'?'selected':''}>Brown</option>
+          </select>
+          <span class="value">${layer.noiseColor}</span>
+        </div>`;
+    }
+    if (layer.type === 'tone' || layer.type === 'isochronal') {
+      controlsHTML += `
+        <div class="control-row">
+          <label>Waveform</label>
+          <select onchange="updateLayerParam(${layer.id},'waveform',this.value)" style="flex:1">
+            <option value="sine" ${layer.waveform==='sine'?'selected':''}>Sine</option>
+            <option value="triangle" ${layer.waveform==='triangle'?'selected':''}>Triangle</option>
+            <option value="square" ${layer.waveform==='square'?'selected':''}>Square</option>
+            <option value="sawtooth" ${layer.waveform==='sawtooth'?'selected':''}>Sawtooth</option>
+          </select>
+          <span class="value">${layer.waveform}</span>
+        </div>`;
+    }
+
+    controlsHTML += `
+      <div class="control-row">
+        <label>Volume</label>
+        <input type="range" min="0" max="100" value="${Math.round(layer.amplitude*100)}"
+               oninput="updateLayerParam(${layer.id},'amplitude',this.value/100)">
+        <span class="value">${Math.round(layer.amplitude*100)}%</span>
+      </div>`;
+
+    const typeBadge = {
+      tone: '🎵 Tone', binaural: '🎧 Binaural',
+      isochronal: '💫 Isochronal', noise: '🌊 Noise'
+    }[layer.type];
+
+    el.innerHTML = `
+      <div class="layer-header">
+        <span class="layer-type-badge">${typeBadge}</span>
+        <span class="layer-name">${layer.name}</span>
+        <button class="btn btn-sm" onclick="toggleMute(${layer.id})" title="Mute">
+          ${layer.muted ? '🔇' : '🔊'}
+        </button>
+        <button class="btn btn-sm btn-danger" onclick="removeLayer(${layer.id})" title="Remove">✕</button>
+      </div>
+      <div>${controlsHTML}</div>
+    `;
+    container.appendChild(el);
+  });
+}
+
+function updateLayerParam(id, param, value) {
+  const layer = activeLayers.find(l => l.id === id);
+  if (!layer) return;
+
+  const numVal = parseFloat(value);
+
+  if (param === 'amplitude') {
+    layer.setAmplitude(numVal);
+  } else if (param === 'noiseColor') {
+    layer.noiseColor = value;
+    if (isPlaying) layer.start();
+  } else if (param === 'waveform') {
+    layer.waveform = value;
+    if (isPlaying) layer.start();
+  } else {
+    layer[param] = numVal;
+    if (isPlaying) layer.start();
+  }
+
+  renderLayers();
+}
+
+function toggleMute(id) {
+  const layer = activeLayers.find(l => l.id === id);
+  if (layer) {
+    layer.setMuted(!layer.muted);
+    renderLayers();
+    updateTransportUI();
+  }
+}
+
+// Frequency reference
+function renderFreqReference() {
+  const container = document.getElementById('freqReference');
+  container.innerHTML = '';
+
+  for (const [key, cat] of Object.entries(FREQ_DB)) {
+    const section = document.createElement('div');
+    section.className = 'card category-section';
+    let rows = cat.items.map(item => `
+      <tr>
+        <td class="freq-val">${item.freq} Hz</td>
+        <td>${item.name}</td>
+        <td style="color:var(--text-secondary)">${item.desc}</td>
+        <td><span class="freq-use" onclick="quickAddFreq(${item.freq},'${item.name}','${key}')">+ Add</span></td>
+      </tr>
+    `).join('');
+
+    section.innerHTML = `
+      <div class="category-title"><span class="category-icon">${cat.icon}</span> ${cat.title}</div>
+      <table class="freq-table">
+        <thead><tr><th>Freq</th><th>Name</th><th>Association</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+    container.appendChild(section);
+  }
+}
+
+function quickAddFreq(freq, name, category) {
+  const isBrainwave = category === 'brainwave' || category === 'schumann';
+  if (isBrainwave && freq < 41) {
+    // Low frequencies are better as binaural beats
+    activeLayers.push(new AudioLayer({
+      type: 'binaural', frequency: 200, beatFrequency: freq,
+      amplitude: 0.3, name: `${name} Binaural (${freq} Hz)`
+    }));
+  } else {
+    activeLayers.push(new AudioLayer({
+      type: 'tone', frequency: freq, amplitude: 0.25,
+      waveform: 'sine', name: `${name} (${freq} Hz)`
+    }));
+  }
+  renderLayers();
+  if (isPlaying) activeLayers[activeLayers.length - 1].start();
+  toast(`Added: ${name} — ${freq} Hz`);
+
+  // Switch to mixer
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.querySelector('[data-tab="mixer"]').classList.add('active');
+  document.getElementById('tab-mixer').classList.add('active');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   VISUALIZER
+   ═══════════════════════════════════════════════════════════════ */
+
+const canvas = document.getElementById('visualizer');
+const ctx2d = canvas.getContext('2d');
+let animFrame = null;
+
+function startVisualizer() {
+  if (animFrame) return;
+  resizeCanvas();
+  drawVisualize();
+}
+
+function resizeCanvas() {
+  const wrap = canvas.parentElement;
+  canvas.width = wrap.clientWidth * (window.devicePixelRatio || 1);
+  canvas.height = wrap.clientHeight * (window.devicePixelRatio || 1);
+}
+
+function drawVisualize() {
+  animFrame = requestAnimationFrame(drawVisualize);
+  if (!analyserNode) return;
+
+  const W = canvas.width;
+  const H = canvas.height;
+  const half = H / 2;
+
+  // Waveform data
+  const bufLen = analyserNode.frequencyBinCount;
+  const waveData = new Uint8Array(bufLen);
+  const freqData = new Uint8Array(bufLen);
+  analyserNode.getByteTimeDomainData(waveData);
+  analyserNode.getByteFrequencyData(freqData);
+
+  ctx2d.fillStyle = '#0a0a0f';
+  ctx2d.fillRect(0, 0, W, H);
+
+  // Frequency spectrum (bottom half, subtle)
+  const barCount = Math.min(bufLen, 256);
+  const barWidth = W / barCount;
+  ctx2d.globalAlpha = 0.4;
+  for (let i = 0; i < barCount; i++) {
+    const v = freqData[i] / 255;
+    const barH = v * H * 0.6;
+    const hue = 260 + v * 60;
+    ctx2d.fillStyle = `hsla(${hue}, 80%, 60%, ${0.3 + v * 0.5})`;
+    ctx2d.fillRect(i * barWidth, H - barH, barWidth - 1, barH);
+  }
+  ctx2d.globalAlpha = 1;
+
+  // Waveform (center line)
+  ctx2d.beginPath();
+  ctx2d.strokeStyle = '#7c3aed';
+  ctx2d.lineWidth = 2 * (window.devicePixelRatio || 1);
+  ctx2d.shadowColor = '#7c3aed';
+  ctx2d.shadowBlur = 8;
+  const sliceWidth = W / bufLen;
+  let x = 0;
+  for (let i = 0; i < bufLen; i++) {
+    const v = waveData[i] / 128.0;
+    const y = (v * half);
+    if (i === 0) ctx2d.moveTo(x, y); else ctx2d.lineTo(x, y);
+    x += sliceWidth;
+  }
+  ctx2d.stroke();
+  ctx2d.shadowBlur = 0;
+
+  // Center line
+  ctx2d.beginPath();
+  ctx2d.strokeStyle = 'rgba(124, 58, 237, 0.15)';
+  ctx2d.lineWidth = 1;
+  ctx2d.moveTo(0, half);
+  ctx2d.lineTo(W, half);
+  ctx2d.stroke();
+}
+
+window.addEventListener('resize', resizeCanvas);
+
+// Start visualizer immediately for the idle animation
+resizeCanvas();
+(function idleViz() {
+  if (!isPlaying && !animFrame) {
+    const W = canvas.width, H = canvas.height;
+    ctx2d.fillStyle = '#0a0a0f';
+    ctx2d.fillRect(0, 0, W, H);
+    ctx2d.beginPath();
+    ctx2d.strokeStyle = 'rgba(124, 58, 237, 0.3)';
+    ctx2d.lineWidth = 1;
+    ctx2d.moveTo(0, H/2);
+    ctx2d.lineTo(W, H/2);
+    ctx2d.stroke();
+  }
+  if (!isPlaying) requestAnimationFrame(idleViz);
+})();
+
+/* ═══════════════════════════════════════════════════════════════
+   WAV EXPORT
+   ═══════════════════════════════════════════════════════════════ */
+
+async function exportWAV() {
+  if (activeLayers.length === 0) { toast('Add some layers first!'); return; }
+
+  const duration = parseFloat(document.getElementById('exportDuration').value) || 300;
+  const sampleRate = parseInt(document.getElementById('exportSampleRate').value);
+  const bitDepth = parseInt(document.getElementById('exportBitDepth').value);
+
+  const btn = document.getElementById('exportBtn');
+  const prog = document.getElementById('exportProgress');
+  const bar = document.getElementById('exportBar');
+  const status = document.getElementById('exportStatus');
+
+  btn.disabled = true;
+  btn.textContent = 'Rendering...';
+  prog.style.display = 'block';
+  bar.style.width = '0%';
+  status.textContent = 'Creating offline audio context...';
+
+  try {
+    const offlineCtx = new OfflineAudioContext(2, sampleRate * duration, sampleRate);
+    const offlineMaster = offlineCtx.createGain();
+    offlineMaster.gain.value = parseFloat(document.getElementById('masterVol').value) / 100;
+    offlineMaster.connect(offlineCtx.destination);
+
+    bar.style.width = '10%';
+    status.textContent = 'Building audio graph...';
+
+    // Recreate all layers in the offline context
+    for (const layer of activeLayers) {
+      if (layer.muted) continue;
+      const g = offlineCtx.createGain();
+      g.gain.value = layer.amplitude;
+      g.connect(offlineMaster);
+
+      if (layer.type === 'tone') {
+        const osc = offlineCtx.createOscillator();
+        osc.type = layer.waveform;
+        osc.frequency.value = layer.frequency;
+        osc.connect(g);
+        osc.start(0);
+        osc.stop(duration);
+      } else if (layer.type === 'binaural') {
+        const merger = offlineCtx.createChannelMerger(2);
+        const lg = offlineCtx.createGain();
+        const rg = offlineCtx.createGain();
+        const lo = offlineCtx.createOscillator();
+        lo.frequency.value = layer.frequency - layer.beatFrequency / 2;
+        const ro = offlineCtx.createOscillator();
+        ro.frequency.value = layer.frequency + layer.beatFrequency / 2;
+        lo.connect(lg); ro.connect(rg);
+        lg.connect(merger, 0, 0); rg.connect(merger, 0, 1);
+        merger.connect(g);
+        lo.start(0); ro.start(0);
+        lo.stop(duration); ro.stop(duration);
+      } else if (layer.type === 'isochronal') {
+        const osc = offlineCtx.createOscillator();
+        osc.type = layer.waveform || 'sine';
+        osc.frequency.value = layer.frequency;
+        const lfo = offlineCtx.createOscillator();
+        lfo.type = 'sine';
+        lfo.frequency.value = layer.pulseRate;
+        const lfoGain = offlineCtx.createGain();
+        lfoGain.gain.value = 0.5;
+        const modGain = offlineCtx.createGain();
+        modGain.gain.value = 0.5;
+        lfo.connect(lfoGain);
+        lfoGain.connect(modGain.gain);
+        osc.connect(modGain);
+        modGain.connect(g);
+        osc.start(0); lfo.start(0);
+        osc.stop(duration); lfo.stop(duration);
+      } else if (layer.type === 'noise') {
+        const bufSize = sampleRate * Math.min(duration, 10);
+        const buf = offlineCtx.createBuffer(1, bufSize, sampleRate);
+        const data = buf.getChannelData(0);
+        if (layer.noiseColor === 'white') {
+          for (let i=0;i<bufSize;i++) data[i] = Math.random()*2-1;
+        } else if (layer.noiseColor === 'pink') {
+          let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+          for(let i=0;i<bufSize;i++){
+            const w=Math.random()*2-1;
+            b0=0.99886*b0+w*0.0555179; b1=0.99332*b1+w*0.0750759;
+            b2=0.96900*b2+w*0.1538520; b3=0.86650*b3+w*0.3104856;
+            b4=0.55000*b4+w*0.5329522; b5=-0.7616*b5-w*0.0168980;
+            data[i]=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.11; b6=w*0.115926;
+          }
+        } else {
+          let last=0;
+          for(let i=0;i<bufSize;i++){
+            const w=Math.random()*2-1; data[i]=(last+0.02*w)/1.02; last=data[i]; data[i]*=3.5;
+          }
+        }
+        const src = offlineCtx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        src.connect(g);
+        src.start(0);
+      }
+    }
+
+    bar.style.width = '30%';
+    status.textContent = `Rendering ${duration}s at ${sampleRate} Hz...`;
+
+    const rendered = await offlineCtx.startRendering();
+
+    bar.style.width = '80%';
+    status.textContent = 'Encoding WAV...';
+
+    const wavBlob = audioBufferToWav(rendered, bitDepth);
+
+    bar.style.width = '100%';
+    status.textContent = `Done! (${(wavBlob.size / 1024 / 1024).toFixed(1)} MB)`;
+
+    // Download
+    const url = URL.createObjectURL(wavBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `solfeggio_${Date.now()}.wav`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    toast(`Exported ${duration}s WAV (${(wavBlob.size/1024/1024).toFixed(1)} MB)`);
+
+  } catch(e) {
+    console.error(e);
+    status.textContent = `Error: ${e.message}`;
+    toast('Export failed: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Export WAV';
+  }
+}
+
+function audioBufferToWav(buffer, bitDepth) {
+  const numCh = buffer.numberOfChannels;
+  const sampleRate = buffer.sampleRate;
+  const bitsPerSample = bitDepth;
+  const bytesPerSample = bitsPerSample / 8;
+  const blockAlign = numCh * bytesPerSample;
+  const numFrames = buffer.length;
+  const dataSize = numFrames * blockAlign;
+
+  const headerSize = 44;
+  const fileSize = headerSize + dataSize;
+  const ab = new ArrayBuffer(fileSize);
+  const view = new DataView(ab);
+
+  // RIFF header
+  writeStr(view, 0, 'RIFF');
+  view.setUint32(4, fileSize - 8, true);
+  writeStr(view, 8, 'WAVE');
+  writeStr(view, 12, 'fmt ');
+  view.setUint32(16, 16, true); // chunk size
+  view.setUint16(20, bitDepth === 32 ? 3 : 1, true); // format (1=PCM, 3=IEEE float)
+  view.setUint16(22, numCh, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * blockAlign, true);
+  view.setUint16(32, blockAlign, true);
+  view.setUint16(34, bitsPerSample, true);
+  writeStr(view, 36, 'data');
+  view.setUint32(40, dataSize, true);
+
+  // Interleave and write samples
+  const channels = [];
+  for (let c = 0; c < numCh; c++) channels.push(buffer.getChannelData(c));
+
+  let offset = 44;
+  for (let i = 0; i < numFrames; i++) {
+    for (let c = 0; c < numCh; c++) {
+      const sample = Math.max(-1, Math.min(1, channels[c][i]));
+      if (bitDepth === 16) {
+        view.setInt16(offset, sample * 0x7FFF, true);
+        offset += 2;
+      } else if (bitDepth === 24) {
+        const s = Math.round(sample * 0x7FFFFF);
+        view.setUint8(offset, s & 0xFF);
+        view.setUint8(offset+1, (s >> 8) & 0xFF);
+        view.setUint8(offset+2, (s >> 16) & 0xFF);
+        offset += 3;
+      } else if (bitDepth === 32) {
+        view.setFloat32(offset, sample, true);
+        offset += 4;
+      }
+    }
+  }
+
+  return new Blob([ab], { type: 'audio/wav' });
+}
+
+function writeStr(view, offset, str) {
+  for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PWA + UTILITIES
+   ═══════════════════════════════════════════════════════════════ */
+
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBtn').style.display = 'inline-flex';
+});
+
+function showInstallPrompt() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+    document.getElementById('installBtn').style.display = 'none';
+  }
+}
+
+// Register service worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Init
+renderPresets();
+renderFreqReference();
+</script>
+</body>
+</html>

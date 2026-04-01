@@ -1,0 +1,42 @@
+# Deep Sleep Session - Custom Composition
+# Use with: python -m audio_shield compose --config examples/sleep_session.yaml
+#
+# This session combines:
+# - 174 Hz solfeggio (natural anesthetic, pain relief)
+# - 2 Hz delta binaural beat (deep sleep)
+# - Schumann 7.83 Hz isochronal (Earth's heartbeat)
+# - Very light brown noise
+
+name: deep_sleep
+duration: 3600  # 60 minutes
+fade_in: 10.0
+fade_out: 15.0
+
+layers:
+  - name: solfeggio_174
+    type: tone
+    frequency: 174.0
+    amplitude: 0.2
+    waveform: sine
+    volume: 1.0
+
+  - name: delta_binaural
+    type: binaural
+    frequency: 150.0
+    beat_frequency: 2.0
+    amplitude: 0.25
+    volume: 1.0
+
+  - name: schumann_pulse
+    type: isochronal
+    frequency: 285.0
+    pulse_rate: 7.83
+    duty_cycle: 0.4
+    amplitude: 0.1
+    volume: 0.7
+
+  - name: brown_noise_bed
+    type: noise
+    color: brown
+    amplitude: 0.04
+    volume: 0.5

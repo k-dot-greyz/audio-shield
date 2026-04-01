@@ -1,0 +1,39 @@
+# Solfeggio PWA — Apache config for Hostinger
+# Drop this in the same directory as index.html
+
+# MIME types
+AddType application/manifest+json .json
+AddType application/javascript .js
+AddType image/svg+xml .svg
+AddType audio/wav .wav
+
+# Security headers
+<IfModule mod_headers.c>
+  # Service worker: never cache (so updates propagate)
+  <FilesMatch "sw\.js$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Service-Worker-Allowed "/"
+  </FilesMatch>
+
+  # Static assets: cache for 1 hour
+  <FilesMatch "\.(html|css|js|json|svg)$">
+    Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+
+  # Security
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Force HTTPS (required for PWA/Service Worker)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} off
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# Compression
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html application/javascript application/json image/svg+xml
+</IfModule>

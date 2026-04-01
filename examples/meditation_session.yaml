@@ -1,0 +1,41 @@
+# Deep Meditation Session - Custom Composition
+# Use with: python -m audio_shield compose --config examples/meditation_session.yaml
+#
+# Combines:
+# - 136.1 Hz Om frequency (Earth year octaved up)
+# - 852 Hz solfeggio (spiritual awakening)
+# - 6 Hz theta binaural (deep meditation)
+# - Harmonic overtone series on Om
+
+name: deep_meditation
+duration: 1800  # 30 minutes
+fade_in: 8.0
+fade_out: 12.0
+
+layers:
+  - name: om_fundamental
+    type: harmonic
+    frequency: 136.1
+    harmonics: 6
+    decay: 0.6
+    amplitude: 0.25
+    volume: 1.0
+
+  - name: solfeggio_852
+    type: tone
+    frequency: 852.0
+    amplitude: 0.1
+    volume: 0.8
+
+  - name: theta_binaural
+    type: binaural
+    frequency: 136.1
+    beat_frequency: 6.0
+    amplitude: 0.25
+    volume: 1.0
+
+  - name: subtle_963
+    type: tone
+    frequency: 963.0
+    amplitude: 0.06
+    volume: 0.5

@@ -1,0 +1,43 @@
+# Deep Focus Session - Custom Composition
+# Use with: python -m audio_shield compose --config examples/deep_focus_session.yaml
+#
+# This session combines:
+# - 528 Hz solfeggio tone (transformation/healing)
+# - 14 Hz SMR binaural beat (calm focus, great for ADHD)
+# - Light pink noise bed for masking distractions
+
+name: deep_focus_custom
+duration: 1800  # 30 minutes
+fade_in: 5.0
+fade_out: 8.0
+
+layers:
+  - name: solfeggio_528
+    type: tone
+    frequency: 528.0
+    amplitude: 0.25
+    waveform: sine
+    volume: 1.0
+    pan: 0.0
+
+  - name: grounding_396
+    type: tone
+    frequency: 396.0
+    amplitude: 0.12
+    waveform: sine
+    volume: 0.8
+    pan: 0.0
+
+  - name: smr_binaural
+    type: binaural
+    frequency: 200.0      # carrier
+    beat_frequency: 14.0   # SMR band - sweet spot for ADHD focus
+    amplitude: 0.3
+    volume: 1.0
+
+  - name: noise_bed
+    type: noise
+    color: pink
+    amplitude: 0.05
+    volume: 0.6
+    pan: 0.0
